@@ -1,0 +1,13 @@
+# Godot editor/import cache
+.godot/
+
+# Exported builds
+build/
+dist/
+exports/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

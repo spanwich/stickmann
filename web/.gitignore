@@ -1,0 +1,4 @@
+# Web app dependencies
+node_modules/
+.next/
+out/

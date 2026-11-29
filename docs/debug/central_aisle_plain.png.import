@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cycd5mp3dagcf"
-path="res://.godot/imported/map_spawn_overlay_zoom.png-92b1877ce63f12783873f78b8f8ce197.ctex"
+uid="uid://o2svxvm6lfhj"
+path="res://.godot/imported/central_aisle_plain.png-3c2285f165a28fa8d9d860fb7860c54b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/debug/map_spawn_overlay_zoom.png"
-dest_files=["res://.godot/imported/map_spawn_overlay_zoom.png-92b1877ce63f12783873f78b8f8ce197.ctex"]
+source_file="res://docs/debug/central_aisle_plain.png"
+dest_files=["res://.godot/imported/central_aisle_plain.png-3c2285f165a28fa8d9d860fb7860c54b.ctex"]
 
 [params]
 

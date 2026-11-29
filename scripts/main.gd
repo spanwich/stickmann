@@ -53,20 +53,33 @@ func _add_collision() -> void:
 	walls.name = "Collision"
 	add_child(walls)
 
-	# Outer wall boundary.
-	_wall(walls, "outer_top", Vector2(625, 55), Vector2(1160, 38))
-	_wall(walls, "outer_bottom", Vector2(625, 1165), Vector2(1160, 48))
-	_wall(walls, "outer_left", Vector2(55, 610), Vector2(38, 1100))
-	_wall(walls, "outer_right", Vector2(1198, 610), Vector2(38, 1100))
+	# Structural walls reviewed on an 8x8 grid. Door gaps are intentionally left open.
+	# Grid cell size is 156.75px for the 1254x1254 generated map.
+	_wall(walls, "outer_top", Vector2(627, 25), Vector2(1140, 50))
+	_wall(walls, "outer_left", Vector2(28, 605), Vector2(56, 1110))
+	_wall(walls, "outer_right", Vector2(1225, 605), Vector2(56, 1110))
+	_wall(walls, "outer_bottom_left", Vector2(281, 1207), Vector2(448, 94))
+	_wall(walls, "outer_bottom_right", Vector2(953, 1207), Vector2(488, 94))
 
-	# Interior walls, leaving door gaps approximate.
-	_wall(walls, "vertical_middle_top", Vector2(575, 280), Vector2(36, 450))
-	_wall(walls, "vertical_middle_bottom", Vector2(575, 850), Vector2(36, 410))
-	_wall(walls, "horizontal_upper_left", Vector2(300, 555), Vector2(470, 32))
-	_wall(walls, "horizontal_upper_right", Vector2(925, 555), Vector2(465, 32))
-	_wall(walls, "horizontal_lower_left", Vector2(300, 580), Vector2(470, 28))
-	_wall(walls, "horizontal_lower_right", Vector2(925, 580), Vector2(465, 28))
-	_wall(walls, "right_room_left_wall", Vector2(682, 860), Vector2(32, 430))
+	# Middle horizontal wall, split around the large center opening.
+	_wall(walls, "middle_wall_left", Vector2(296, 592), Vector2(432, 40))
+	_wall(walls, "middle_wall_right", Vector2(1022, 599), Vector2(293, 26))
+
+	# Lower horizontal wall, split around three visible door gaps.
+	_wall(walls, "lower_wall_left", Vector2(154, 1102), Vector2(187, 43))
+	_wall(walls, "lower_wall_left_room", Vector2(424, 1102), Vector2(229, 43))
+	_wall(walls, "lower_wall_right_room", Vector2(792, 1102), Vector2(234, 43))
+	_wall(walls, "lower_wall_right", Vector2(1084, 1102), Vector2(221, 43))
+
+	# Aisle-side wall segments. D6 and E6 are door/open aisle cells.
+	_wall(walls, "kitchen_aisle_wall_d5", Vector2(492, 690), Vector2(26, 140))
+	_wall(walls, "study_aisle_wall_e5", Vector2(780, 730), Vector2(18, 76))
+	_wall(walls, "lower_door_left_jamb_d7", Vector2(559, 1047), Vector2(18, 82))
+	_wall(walls, "lower_door_right_jamb_e7", Vector2(650, 1047), Vector2(18, 82))
+
+	# Right-side interior partition, split around its visible door gaps.
+	_wall(walls, "right_partition_upper", Vector2(715, 606), Vector2(14, 69))
+	_wall(walls, "right_partition_lower", Vector2(747, 1009), Vector2(58, 54))
 
 	# Bedroom furniture.
 	_wall(walls, "bed", Vector2(320, 270), Vector2(220, 180))

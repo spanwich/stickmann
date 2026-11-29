@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctbyn0a76648g"
-path="res://.godot/imported/rebuilt_from_source_overlay.png-ee46e8e452ed806453e875a343e67b13.ctex"
+uid="uid://ch01f6uyjtj20"
+path="res://.godot/imported/central_aisle_wall_diagnostic.png-7374e1e9e6322122cec869424b93aa40.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/debug/rebuilt_from_source_overlay.png"
-dest_files=["res://.godot/imported/rebuilt_from_source_overlay.png-ee46e8e452ed806453e875a343e67b13.ctex"]
+source_file="res://docs/debug/central_aisle_wall_diagnostic.png"
+dest_files=["res://.godot/imported/central_aisle_wall_diagnostic.png-7374e1e9e6322122cec869424b93aa40.ctex"]
 
 [params]
 

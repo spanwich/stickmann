@@ -1,0 +1,88 @@
+{
+  "bedroom1": {
+    "right": [
+      "central_aisle",
+      204
+    ],
+    "bottom": [
+      "kitchen",
+      124
+    ]
+  },
+  "bathroom": {
+    "left": [
+      "central_aisle",
+      260
+    ],
+    "bottom": [
+      "central_aisle",
+      130
+    ]
+  },
+  "study": {
+    "left": [
+      "central_aisle",
+      240
+    ],
+    "bottom": [
+      "central_aisle",
+      510
+    ],
+    "right": [
+      "bedroom2",
+      280
+    ]
+  },
+  "bedroom2": {
+    "left": [
+      "study",
+      560
+    ],
+    "bottom": [
+      "bottom_room",
+      184
+    ]
+  },
+  "kitchen": {
+    "right": [
+      "central_aisle",
+      84
+    ],
+    "bottom": [
+      "bottom_room",
+      230
+    ]
+  },
+  "central_aisle": {
+    "left": [
+      "kitchen",
+      260
+    ],
+    "right": [
+      "study",
+      124
+    ],
+    "bottom": [
+      "bottom_room",
+      68
+    ]
+  },
+  "bottom_room": {
+    "top_kitchen": [
+      "kitchen",
+      230
+    ],
+    "top_central_aisle": [
+      "central_aisle",
+      68
+    ],
+    "top_bedroom2": [
+      "bedroom2",
+      184
+    ],
+    "top_study": [
+      "study",
+      510
+    ]
+  }
+}

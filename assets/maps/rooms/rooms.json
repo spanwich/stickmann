@@ -1,0 +1,669 @@
+{
+  "bedroom1": {
+    "file": "bedroom1.png",
+    "global_x": 0,
+    "global_y": 0,
+    "width": 393,
+    "height": 329,
+    "grid_cols": 3,
+    "grid_rows": 2,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 31.1
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 50.0
+      },
+      {
+        "col": 2,
+        "row": 0,
+        "x": 314,
+        "y": 0,
+        "w": 80,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 39.3
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.9
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 60.9
+      },
+      {
+        "col": 2,
+        "row": 1,
+        "x": 314,
+        "y": 157,
+        "w": 80,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 77.4
+      }
+    ]
+  },
+  "bathroom": {
+    "file": "bathroom.png",
+    "global_x": 393,
+    "global_y": 0,
+    "width": 273,
+    "height": 548,
+    "grid_cols": 2,
+    "grid_rows": 3,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 49.0
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 116,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 47.9
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 60.7
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 65.2
+      },
+      {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 82.3
+      },
+      {
+        "col": 1,
+        "row": 2,
+        "x": 157,
+        "y": 314,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 53.0
+      }
+    ]
+  },
+  "study": {
+    "file": "study.png",
+    "global_x": 666,
+    "global_y": 0,
+    "width": 350,
+    "height": 561,
+    "grid_cols": 2,
+    "grid_rows": 4,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 50.7
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 43.2
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 67.3
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 50.2
+      },
+      {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 89.8
+      },
+      {
+        "col": 1,
+        "row": 2,
+        "x": 157,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 65.2
+      },
+      {
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 470,
+        "w": 157,
+        "h": 91,
+        "type": "floor",
+        "floor_pct": 90.1
+      },
+      {
+        "col": 1,
+        "row": 3,
+        "x": 157,
+        "y": 470,
+        "w": 157,
+        "h": 91,
+        "type": "floor",
+        "floor_pct": 84.0
+      }
+    ]
+  },
+  "bedroom2": {
+    "file": "bedroom2.png",
+    "global_x": 1016,
+    "global_y": 179,
+    "width": 238,
+    "height": 868,
+    "grid_cols": 2,
+    "grid_rows": 6,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 45.0
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 81,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.3
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 65.6
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 81,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.3
+      },
+      {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 78.7
+      },
+      {
+        "col": 1,
+        "row": 2,
+        "x": 157,
+        "y": 314,
+        "w": 81,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.6
+      },
+      {
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 470,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 49.9
+      },
+      {
+        "col": 1,
+        "row": 3,
+        "x": 157,
+        "y": 470,
+        "w": 81,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.3
+      },
+      {
+        "col": 0,
+        "row": 4,
+        "x": 0,
+        "y": 627,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 41.8
+      },
+      {
+        "col": 1,
+        "row": 4,
+        "x": 157,
+        "y": 627,
+        "w": 81,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.3
+      },
+      {
+        "col": 0,
+        "row": 5,
+        "x": 0,
+        "y": 784,
+        "w": 157,
+        "h": 84,
+        "type": "floor",
+        "floor_pct": 82.3
+      },
+      {
+        "col": 1,
+        "row": 5,
+        "x": 157,
+        "y": 784,
+        "w": 81,
+        "h": 84,
+        "type": "partial",
+        "floor_pct": 29.5
+      }
+    ]
+  },
+  "kitchen": {
+    "file": "kitchen.png",
+    "global_x": 0,
+    "global_y": 509,
+    "width": 393,
+    "height": 525,
+    "grid_cols": 3,
+    "grid_rows": 3,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 36.6
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 69.5
+      },
+      {
+        "col": 2,
+        "row": 0,
+        "x": 314,
+        "y": 0,
+        "w": 80,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 60.8
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 35.7
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 64.5
+      },
+      {
+        "col": 2,
+        "row": 1,
+        "x": 314,
+        "y": 157,
+        "w": 80,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 68.0
+      },
+      {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 46.7
+      },
+      {
+        "col": 1,
+        "row": 2,
+        "x": 157,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 80.9
+      },
+      {
+        "col": 2,
+        "row": 2,
+        "x": 314,
+        "y": 314,
+        "w": 80,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 66.3
+      }
+    ]
+  },
+  "central_aisle": {
+    "file": "central_aisle.png",
+    "global_x": 393,
+    "global_y": 329,
+    "width": 273,
+    "height": 718,
+    "grid_cols": 2,
+    "grid_rows": 5,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 83.4
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 55.6
+      },
+      {
+        "col": 0,
+        "row": 1,
+        "x": 0,
+        "y": 157,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 80.3
+      },
+      {
+        "col": 1,
+        "row": 1,
+        "x": 157,
+        "y": 157,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 80.6
+      },
+      {
+        "col": 0,
+        "row": 2,
+        "x": 0,
+        "y": 314,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 70.7
+      },
+      {
+        "col": 1,
+        "row": 2,
+        "x": 157,
+        "y": 314,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 99.2
+      },
+      {
+        "col": 0,
+        "row": 3,
+        "x": 0,
+        "y": 470,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 74.4
+      },
+      {
+        "col": 1,
+        "row": 3,
+        "x": 157,
+        "y": 470,
+        "w": 116,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 99.3
+      },
+      {
+        "col": 0,
+        "row": 4,
+        "x": 0,
+        "y": 627,
+        "w": 157,
+        "h": 91,
+        "type": "floor",
+        "floor_pct": 85.8
+      },
+      {
+        "col": 1,
+        "row": 4,
+        "x": 157,
+        "y": 627,
+        "w": 116,
+        "h": 91,
+        "type": "floor",
+        "floor_pct": 66.5
+      }
+    ]
+  },
+  "bottom_room": {
+    "file": "bottom_room.png",
+    "global_x": 0,
+    "global_y": 1047,
+    "width": 1254,
+    "height": 207,
+    "grid_cols": 8,
+    "grid_rows": 1,
+    "cells": [
+      {
+        "col": 0,
+        "row": 0,
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.2
+      },
+      {
+        "col": 1,
+        "row": 0,
+        "x": 157,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 44.3
+      },
+      {
+        "col": 2,
+        "row": 0,
+        "x": 314,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 47.2
+      },
+      {
+        "col": 3,
+        "row": 0,
+        "x": 470,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "floor",
+        "floor_pct": 52.0
+      },
+      {
+        "col": 4,
+        "row": 0,
+        "x": 627,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 49.4
+      },
+      {
+        "col": 5,
+        "row": 0,
+        "x": 784,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 45.7
+      },
+      {
+        "col": 6,
+        "row": 0,
+        "x": 940,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 45.1
+      },
+      {
+        "col": 7,
+        "row": 0,
+        "x": 1097,
+        "y": 0,
+        "w": 157,
+        "h": 157,
+        "type": "partial",
+        "floor_pct": 29.1
+      }
+    ]
+  }
+}

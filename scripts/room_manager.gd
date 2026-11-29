@@ -1,0 +1,212 @@
+extends Node2D
+## RoomManager handles loading individual room maps, grid-based collision,
+## and player transitions between rooms.
+
+const GRID_SIZE := 156.75  # grid cell size matching the original map
+
+# Room scene to instantiate
+const ROOM_SCENE = preload("res://scenes/Room.tscn")
+
+# Room registry: name -> {file, global_x, global_y, width, height, doorways}
+var rooms: Dictionary = {}
+var current_room_name: String = ""
+var room_nodes: Dictionary = {}  # room_name -> Node2D
+
+# Signal emitted when transitioning rooms
+signal room_changed(old_room: String, new_room: String, camera_target: Vector2)
+
+# Player reference (set by main.gd)
+var player: Node2D
+
+
+func _ready() -> void:
+	_load_room_data()
+	_setup_player()
+
+
+func _load_room_data() -> void:
+	"""Load room definitions from JSON and build room data."""
+	var rooms_data := _load_json("res://assets/maps/rooms/rooms.json")
+	var connections_data := _load_json("res://assets/maps/rooms/connections.json")
+	
+	for room_name in rooms_data:
+		var rd: Dictionary = rooms_data[room_name]
+		var room_info: Dictionary = {
+			"file": rd["file"],
+			"global_x": rd["global_x"],
+			"global_y": rd["global_y"],
+			"width": rd["width"],
+			"height": rd["height"],
+			"grid_cols": rd["grid_cols"],
+			"grid_rows": rd["grid_rows"],
+			"cells": rd.get("cells", []),
+			"collision_shapes": _build_collision_shapes(rd.get("cells", []), room_name),
+			"doorways": [],
+		}
+		
+		# Build doorway positions from connections
+		if room_name in connections_data:
+			var conns: Dictionary = connections_data[room_name]
+			for edge in conns:
+				var target: Array = conns[edge]
+				var neighbor: String = target[0]
+				var pos: float = target[1]
+				room_info["doorways"].append({
+					"edge": edge,
+					"neighbor": neighbor,
+					"position": pos,
+				})
+		
+		rooms[room_name] = room_info
+	
+	print("RoomManager: Loaded %d rooms" % rooms.size())
+	for r in rooms:
+		print("  - %s: %dx%d grid, %d cells, %d doorways" % [
+			r, rooms[r]["grid_cols"], rooms[r]["grid_rows"],
+			rooms[r]["cells"].size(), rooms[r]["doorways"].size()
+		])
+
+
+func _build_collision_shapes(cells: Array, room_name: String) -> Array:
+	"""Convert grid cells into collision shape data for static bodies."""
+	var shapes: Array = []
+	
+	for cell in cells:
+		if cell["type"] == "wall":
+			# Add wall collision
+			var wall_shape: Dictionary = {
+				"offset_x": cell["x"] + cell["w"] / 2.0,
+				"offset_y": cell["y"] + cell["h"] / 2.0,
+				"size_x": cell["w"],
+				"size_y": cell["h"],
+				"room": room_name,
+			}
+			shapes.append(wall_shape)
+		elif cell["type"] == "partial" and cell.get("floor_pct", 100) < 50:
+			# Partial wall for edge cells that are more wall than floor
+			var partial_shape: Dictionary = {
+				"offset_x": cell["x"] + cell["w"] / 2.0,
+				"offset_y": cell["y"] + cell["h"] / 2.0,
+				"size_x": cell["w"],
+				"size_y": cell["h"],
+				"room": room_name,
+			}
+			shapes.append(partial_shape)
+	
+	return shapes
+
+
+func _setup_player() -> void:
+	"""Find and configure the player node."""
+	player = get_node_or_null("../Player")
+	if player:
+		player.centered = true
+		print("RoomManager: Player found, ready for room transitions")
+	else:
+		print("RoomManager: WARNING - Player node not found! Must be child of RoomManager")
+
+
+func load_room(room_name: String, camera_target: Vector2 = Vector2(0, 0)) -> void:
+	"""Load a room and switch the player's camera to it."""
+	if not rooms.has(room_name):
+		push_error("RoomManager: Room '%s' not found!" % room_name)
+		return
+	
+	var old_room = current_room_name
+	current_room_name = room_name
+	
+	# Clear previous room
+	_clear_room()
+	
+	# Create room node
+	var room_node := ROOM_SCENE.instantiate()
+	room_node.setup(room_name, rooms[room_name])
+	add_child(room_node)
+	room_nodes[room_name] = room_node
+	
+	# Position player in the new room
+	if player:
+		player.position = camera_target
+		print("RoomManager: Loaded '%s', player at %s" % [room_name, camera_target])
+	
+	# Emit signal
+	room_changed.emit(old_room, room_name, camera_target)
+
+
+func _clear_room() -> void:
+	"""Remove the current room and all its collision shapes."""
+	for room_name in room_nodes:
+		var node: Node2D = room_nodes[room_name]
+		if is_instance_valid(node):
+			node.queue_free()
+	room_nodes.clear()
+
+
+func get_room_boundaries(room_name: String) -> Dictionary:
+	"""Get the world-space boundaries of a room."""
+	if not rooms.has(room_name):
+		return {}
+	var rd: Dictionary = rooms[room_name]
+	return {
+		"x_min": rd["global_x"],
+		"y_min": rd["global_y"],
+		"x_max": rd["global_x"] + rd["width"],
+		"y_max": rd["global_y"] + rd["height"],
+		"width": rd["width"],
+		"height": rd["height"],
+	}
+
+
+func check_room_transition(new_pos: Vector2) -> String:
+	"""Check if the player has crossed into a new room.
+	Returns the new room name if transition needed, else empty string."""
+	if not player:
+		return ""
+	
+	var player_pos = player.position
+	var current_bounds = get_room_boundaries(current_room_name)
+	
+	# Check if player is out of current room bounds
+	var in_current_room = (
+		player_pos.x >= current_bounds["x_min"] and 
+		player_pos.x <= current_bounds["x_max"] and
+		player_pos.y >= current_bounds["y_min"] and
+		player_pos.y <= current_bounds["y_max"]
+	)
+	
+	if in_current_room:
+		return ""
+	
+	# Find adjacent room
+	for room_name in rooms:
+		if room_name == current_room_name:
+			continue
+		var bounds = get_room_boundaries(room_name)
+		var dist_x = abs(player_pos.x - (bounds["x_min"] + bounds["width"]/2))
+		var dist_y = abs(player_pos.y - (bounds["y_min"] + bounds["height"]/2))
+		
+		# Player is close enough to enter this room
+		if dist_x < bounds["width"] and dist_y < bounds["height"]:
+			return room_name
+	
+	return ""
+
+
+func _load_json(path: String) -> Dictionary:
+	"""Load a JSON file from the filesystem."""
+	var file = FileAccess.open(path, FileAccess.READ)
+	if not file:
+		push_error("RoomManager: Could not load %s" % path)
+		return {}
+	var data = JSON.parse_string(file.get_as_text())
+	file.close()
+	if data is Dictionary:
+		return data
+	return {}
+
+
+func get_current_room_data() -> Dictionary:
+	"""Get data for the current room."""
+	if current_room_name in rooms:
+		return rooms[current_room_name]
+	return {}

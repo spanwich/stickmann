@@ -1,21 +1,207 @@
 extends Node2D
+## Main game scene: uses grid-based collision and room-based map system.
+## Each room is a separate tilemap with collision shapes snapped to the 8x8 grid
+## (156.75px per cell). Rooms transition seamlessly via doorways.
 
 const PLAYER_SCENE := preload("res://scenes/Player.tscn")
-const MAP_TEXTURE := preload("res://assets/maps/house_map.png")
+const ROOM_MANAGER_SCENE := preload("res://scripts/room_manager.gd")
+
+# Starting room and position
+const START_ROOM := "kitchen"
+const START_POSITION := Vector2(196.5, 700.0)  # Center of kitchen
+
+var room_manager: Node2D
+var player: CharacterBody2D
+var current_room: String
+
 
 func _ready() -> void:
 	_ensure_input_actions()
-	RenderingServer.set_default_clear_color(Color.BLACK)
-	_add_map()
-	_add_collision()
+	RenderingServer.set_default_clear_color(Color(0.05, 0.05, 0.08))  # dark bg
+	
+	# Create and configure room manager
+	room_manager = ROOM_MANAGER_SCENE.new()
+	room_manager.name = "RoomManager"
+	add_child(room_manager)
+	
+	# Connect room transition signal
+	room_manager.room_changed.connect(_on_room_changed)
+	
+	# Add player
 	_add_player()
+	
+	# Load initial room
+	current_room = START_ROOM
+	room_manager.load_room(current_room, START_POSITION)
+	
+	# Add UI
 	_add_ui()
+	
+	print("Game started in room '%s' at %s" % [current_room, START_POSITION])
+
+
+func _process(delta: float) -> void:
+	"""Check for room transitions and update camera."""
+	if player and room_manager:
+		_check_room_transition()
+		_update_camera()
+
+
+func _add_player() -> void:
+	player = PLAYER_SCENE.instantiate()
+	player.name = "Player"
+	room_manager.add_child(player)  # Add as child of RoomManager
+
+
+func _check_room_transition() -> void:
+	"""Check if the player needs to transition to a new room."""
+	if not player or not room_manager:
+		return
+	
+	var new_room = room_manager.check_room_transition(player.position)
+	if new_room and new_room != current_room:
+		_transition_to_room(new_room)
+
+
+func _transition_to_room(new_room: String) -> void:
+	"""Transition the player to a new room."""
+	var old_room = current_room
+	current_room = new_room
+	
+	# Calculate target position (center of the doorway)
+	var target_pos = _get_doorway_target(new_room)
+	
+	# Get room data for exit position
+	var room_data = room_manager.get_current_room_data()
+	if room_data.is_empty():
+		print("WARNING: No room data for '%s'" % new_room)
+		return
+	
+	# Find exit point based on which direction we're entering from
+	var exit_pos = _find_exit_position(old_room, new_room, room_data)
+	
+	if exit_pos:
+		room_manager.load_room(new_room, exit_pos)
+		print("Transitioned: %s -> %s at %s" % [old_room, new_room, exit_pos])
+
+
+func _get_doorway_target(new_room: String) -> Vector2:
+	"""Get the default target position for entering a room."""
+	# Default: center of the room
+	var room_data = room_manager.get_current_room_data()
+	if room_data.is_empty():
+		return Vector2(0, 0)
+	return Vector2(
+		room_data["global_x"] + room_data["width"] / 2.0,
+		room_data["global_y"] + room_data["height"] / 2.0
+	)
+
+
+func _find_exit_position(from_room: String, to_room: String, to_data: Dictionary) -> Vector2:
+	"""Find the doorway position for room transitions."""
+	var connections_data = room_manager._load_json("res://assets/maps/rooms/connections.json")
+	
+	# Check connections from target room
+	if to_room in connections_data:
+		var conns = connections_data[to_room]
+		for edge in conns:
+			var target = conns[edge]
+			if target[0] == from_room:
+				var pos: float = target[1]
+				return _edge_to_world_pos(to_room, edge, pos, to_data)
+	
+	# Check connections from source room
+	if from_room in connections_data:
+		var conns = connections_data[from_room]
+		for edge in conns:
+			var target = conns[edge]
+			if target[0] == to_room:
+				var pos: float = target[1]
+				return _edge_to_world_pos(to_room, _opposite_edge(edge), pos, to_data)
+	
+	# Default: room center
+	return Vector2(
+		to_data["global_x"] + to_data["width"] / 2.0,
+		to_data["global_y"] + to_data["height"] / 2.0
+	)
+
+
+func _edge_to_world_pos(room_name: String, edge: String, pos: float, data: Dictionary) -> Vector2:
+	"""Convert edge+position to world coordinates."""
+	match edge:
+		"top":
+			return Vector2(
+				data["global_x"] + pos,
+				data["global_y"] + 20
+			)
+		"bottom":
+			return Vector2(
+				data["global_x"] + pos,
+				data["global_y"] + data["height"] - 20
+			)
+		"left":
+			return Vector2(
+				data["global_x"] + 20,
+				data["global_y"] + pos
+			)
+		"right":
+			return Vector2(
+				data["global_x"] + data["width"] - 20,
+				data["global_y"] + pos
+			)
+	return Vector2(data["global_x"] + data["width"]/2, data["global_y"] + data["height"]/2)
+
+
+func _opposite_edge(edge: String) -> String:
+	"""Get the opposite edge of a room."""
+	match edge:
+		"top": return "bottom"
+		"bottom": return "top"
+		"left": return "right"
+		"right": return "left"
+	return edge
+
+
+func _update_camera() -> void:
+	"""Update the Camera2D to follow the player within the current room."""
+	if not player or not room_manager:
+		return
+	
+	var camera = get_node_or_null("Camera2D")
+	if not camera:
+		# Create camera if it doesn't exist
+		camera = _create_camera()
+	
+	camera.position = player.position
+	camera.limit_left = 0
+	camera.limit_top = 0
+
+
+func _create_camera() -> Camera2D:
+	"""Create a Camera2D that follows the player."""
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = 1254
+	camera.limit_bottom = 1254
+	camera.smoothness = 0.1
+	add_child(camera)
+	return camera
+
+
+func _on_room_changed(old_room: String, new_room: String, _camera_target: Vector2) -> void:
+	"""Handle room change signal."""
+	print("Room changed: %s -> %s" % [old_room, new_room])
+
 
 func _ensure_input_actions() -> void:
+	"""Set up movement input actions."""
 	_bind_action("move_left", [KEY_A, KEY_LEFT])
 	_bind_action("move_right", [KEY_D, KEY_RIGHT])
 	_bind_action("move_up", [KEY_W, KEY_UP])
 	_bind_action("move_down", [KEY_S, KEY_DOWN])
+
 
 func _bind_action(action: StringName, keys: Array) -> void:
 	if not InputMap.has_action(action):
@@ -31,108 +217,32 @@ func _bind_action(action: StringName, keys: Array) -> void:
 			event.keycode = key
 			InputMap.action_add_event(action, event)
 
-func _add_map() -> void:
-	var map := Sprite2D.new()
-	map.name = "HouseMap"
-	map.texture = MAP_TEXTURE
-	map.centered = false
-	map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(map)
-
-func _add_player() -> void:
-	var player := PLAYER_SCENE.instantiate()
-	player.name = "Player"
-	# Starts near the front entrance / central hallway.
-	player.position = Vector2(625, 1060)
-	add_child(player)
-
-func _add_collision() -> void:
-	# These are rough hand-made rectangles for prototype movement.
-	# You can tune them in Godot by showing collision shapes, then adjusting values here.
-	var walls := Node2D.new()
-	walls.name = "Collision"
-	add_child(walls)
-
-	# Structural walls reviewed on an 8x8 grid. Door gaps are intentionally left open.
-	# Grid cell size is 156.75px for the 1254x1254 generated map.
-	_wall(walls, "outer_top", Vector2(627, 25), Vector2(1140, 50))
-	_wall(walls, "outer_left", Vector2(28, 605), Vector2(56, 1110))
-	_wall(walls, "outer_right", Vector2(1225, 605), Vector2(56, 1110))
-	_wall(walls, "outer_bottom_left", Vector2(281, 1207), Vector2(448, 94))
-	_wall(walls, "outer_bottom_right", Vector2(953, 1207), Vector2(488, 94))
-
-	# Middle horizontal wall, split around the large center opening.
-	_wall(walls, "middle_wall_left", Vector2(296, 592), Vector2(432, 40))
-	_wall(walls, "middle_wall_right", Vector2(1022, 599), Vector2(293, 26))
-
-	# Lower horizontal wall, split around three visible door gaps.
-	_wall(walls, "lower_wall_left", Vector2(154, 1102), Vector2(187, 43))
-	_wall(walls, "lower_wall_left_room", Vector2(424, 1102), Vector2(229, 43))
-	_wall(walls, "lower_wall_right_room", Vector2(792, 1102), Vector2(234, 43))
-	_wall(walls, "lower_wall_right", Vector2(1084, 1102), Vector2(221, 43))
-
-	# Aisle-side wall segments. D6 and E6 are door/open aisle cells.
-	_wall(walls, "kitchen_aisle_wall_d5", Vector2(492, 690), Vector2(26, 140))
-	_wall(walls, "study_aisle_wall_e5", Vector2(780, 730), Vector2(18, 76))
-	_wall(walls, "lower_door_left_jamb_d7", Vector2(559, 1047), Vector2(18, 82))
-	_wall(walls, "lower_door_right_jamb_e7", Vector2(650, 1047), Vector2(18, 82))
-
-	# Right-side interior partition, split around its visible door gaps.
-	_wall(walls, "right_partition_upper", Vector2(715, 606), Vector2(14, 69))
-	_wall(walls, "right_partition_lower", Vector2(747, 1009), Vector2(58, 54))
-
-	# Bedroom furniture.
-	_wall(walls, "bed", Vector2(320, 270), Vector2(220, 180))
-	_wall(walls, "bedroom_wardrobe", Vector2(140, 190), Vector2(105, 180))
-	_wall(walls, "bedroom_dresser", Vector2(125, 455), Vector2(95, 120))
-	_wall(walls, "bedroom_plant", Vector2(122, 545), Vector2(70, 70))
-
-	# Living room furniture.
-	_wall(walls, "sofa", Vector2(905, 255), Vector2(220, 105))
-	_wall(walls, "coffee_table", Vector2(855, 410), Vector2(150, 80))
-	_wall(walls, "living_bookshelf", Vector2(1110, 250), Vector2(95, 180))
-	_wall(walls, "living_chair", Vector2(1090, 435), Vector2(80, 105))
-	_wall(walls, "tv_stand", Vector2(625, 395), Vector2(75, 150))
-
-	# Kitchen furniture.
-	_wall(walls, "kitchen_counter", Vector2(245, 675), Vector2(330, 95))
-	_wall(walls, "fridge", Vector2(470, 680), Vector2(80, 145))
-	_wall(walls, "dining_table", Vector2(305, 885), Vector2(155, 130))
-	_wall(walls, "kitchen_plant", Vector2(125, 960), Vector2(75, 85))
-
-	# Study furniture.
-	_wall(walls, "study_bookshelf", Vector2(850, 700), Vector2(250, 95))
-	_wall(walls, "study_desk", Vector2(1020, 840), Vector2(200, 120))
-	_wall(walls, "study_chair", Vector2(940, 880), Vector2(75, 80))
-	_wall(walls, "study_plant", Vector2(1105, 705), Vector2(85, 95))
-
-func _wall(parent: Node, name: String, pos: Vector2, size: Vector2) -> void:
-	var body := StaticBody2D.new()
-	body.name = name
-	body.position = pos
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = size
-	shape.shape = rect
-	body.add_child(shape)
-	parent.add_child(body)
 
 func _add_ui() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "UI"
 	add_child(layer)
-
+	
 	var label := Label.new()
-	label.text = "Move: WASD / Arrow keys.  This is a generated-asset Godot prototype."
+	label.text = "Room: %s | WASD/Arrows to move | Grid: 156.75px cells" % current_room
 	label.position = Vector2(16, 16)
 	label.add_theme_font_size_override("font_size", 18)
+	label.name = "RoomLabel"
 	layer.add_child(label)
-
-	# Simple on-screen touch buttons for browser/mobile testing.
+	
+	# Update label on room change
+	room_manager.room_changed.connect(func(_old, new_room, _target):
+		var lbl = layer.get_node_or_null("RoomLabel")
+		if lbl:
+			lbl.text = "Room: %s | WASD/Arrows to move | Grid: 156.75px cells" % new_room
+	)
+	
+	# Touch buttons for browser/mobile
 	_touch_button(layer, "◀", Vector2(34, 620), "move_left")
 	_touch_button(layer, "▶", Vector2(142, 620), "move_right")
 	_touch_button(layer, "▲", Vector2(88, 566), "move_up")
 	_touch_button(layer, "▼", Vector2(88, 674), "move_down")
+
 
 func _touch_button(parent: Node, text: String, pos: Vector2, action: String) -> void:
 	var button := Button.new()

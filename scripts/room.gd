@@ -21,7 +21,7 @@ func setup(p_room_name: String, data: Dictionary) -> void:
 	# Add door indicators for debugging
 	_create_door_indicators()
 	
-	print("Room '%s' loaded: %dx%d grid at (%d, %d)" % [
+	print("Room '%s' loaded: %dx%d grid at (%.1f, %.1f)" % [
 		room_name, data["grid_cols"], data["grid_rows"],
 		data["global_x"], data["global_y"]
 	])
@@ -31,10 +31,19 @@ func _create_tilemap() -> void:
 	"""Create a Sprite2D tilemap for this room."""
 	var sprite := Sprite2D.new()
 	sprite.name = "RoomTilemap"
-	sprite.texture = load("res://assets/maps/rooms/%s" % room_data["file"])
+	
+	# Construct texture path
+	var texture_path = "res://assets/maps/rooms/%s" % room_data["file"]
+	var texture = load(texture_path)
+	if texture:
+		sprite.texture = texture
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	else:
+		print("Room '%s': WARNING - Could not load texture %s" % [room_name, texture_path])
+		sprite.texture = null
+	
 	sprite.position = Vector2(room_data["global_x"], room_data["global_y"])
-	sprite.centered = false
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(sprite)
 
 
@@ -46,29 +55,29 @@ func _create_grid_collisions() -> void:
 	var cells: Array = room_data.get("cells", [])
 	
 	for cell in cells:
-		if cell["type"] == "wall":
+		var cell_type = cell.get("type", "floor")
+		if cell_type == "wall":
 			var body := _make_collision_box(
 				Vector2(
-					room_data["global_x"] + cell["x"] + cell["w"] / 2.0,
-					room_data["global_y"] + cell["y"] + cell["h"] / 2.0
+					room_data["global_x"] + cell["x"] + cell.get("w", 1) / 2.0,
+					room_data["global_y"] + cell["y"] + cell.get("h", 1) / 2.0
 				),
-				cell["w"],
-				cell["h"]
+				cell.get("w", 1),
+				cell.get("h", 1)
 			)
-			body.name = "Wall_%d_%d" % [cell["col"], cell["row"]]
+			body.name = "Wall_%d_%d" % [cell.get("col", 0), cell.get("row", 0)]
 			collision_node.add_child(body)
 		
-		elif cell["type"] == "partial" and cell.get("floor_pct", 100) < 50:
-			# Partial wall cell
+		elif cell_type == "partial" and cell.get("floor_pct", 100) < 50:
 			var body := _make_collision_box(
 				Vector2(
-					room_data["global_x"] + cell["x"] + cell["w"] / 2.0,
-					room_data["global_y"] + cell["y"] + cell["h"] / 2.0
+					room_data["global_x"] + cell["x"] + cell.get("w", 1) / 2.0,
+					room_data["global_y"] + cell["y"] + cell.get("h", 1) / 2.0
 				),
-				cell["w"],
-				cell["h"]
+				cell.get("w", 1),
+				cell.get("h", 1)
 			)
-			body.name = "PartialWall_%d_%d" % [cell["col"], cell["row"]]
+			body.name = "PartialWall_%d_%d" % [cell.get("col", 0), cell.get("row", 0)]
 			collision_node.add_child(body)
 	
 	add_child(collision_node)
@@ -97,11 +106,11 @@ func _create_door_indicators() -> void:
 		var marker := ColorRect.new()
 		marker.name = "Door_%s_to_%s" % [doorway["edge"], doorway["neighbor"]]
 		marker.size = Vector2(30, 30)
-		marker.color = Color(1.0, 0.8, 0.2, 0.5)  # semi-transparent yellow
+		marker.color = Color(1.0, 0.8, 0.2, 0.5)
 		
 		# Position marker at doorway
 		var edge: String = doorway["edge"]
-		var pos: float = doorway["position"]
+		var pos: float = float(doorway["position"])
 		
 		match edge:
 			"top":

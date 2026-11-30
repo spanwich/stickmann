@@ -62,10 +62,10 @@ func _move_player(delta: float) -> void:
 		facing_direction = _vector_to_dir(move_vec)
 	
 	var velocity := move_vec * MOVE_SPEED
-	velocity = move(velocity, delta)
+	_move_with_collision(velocity, delta)
 
 
-func move(velocity: Vector2, delta: float) -> Vector2:
+func _move_with_collision(velocity: Vector2, delta: float) -> void:
 	"""Move player with grid-based collision checking."""
 	velocity = velocity * delta
 	
@@ -83,8 +83,6 @@ func move(velocity: Vector2, delta: float) -> Vector2:
 	
 	# Update sprite
 	_update_sprite()
-	
-	return Vector2.ZERO
 
 
 func _is_position_free(pos: Vector2) -> bool:
@@ -95,77 +93,63 @@ func _is_position_free(pos: Vector2) -> bool:
 	var top := pos.y - COLLISION_RADIUS
 	var bottom := pos.y + COLLISION_RADIUS
 	
-	# Check against all collision shapes in current room
-	var room = get_parent().get_node_or_null("Room")
-	if not room:
-		room = get_parent().get_node_or_null("RoomManager")
-		if room:
-			# Look for room node in children
-			for child in room.get_children():
-				if child.name == "Room":
-					room = child
-					break
+	# Get collision shapes from Room or RoomManager
+	var collision_shapes := get_collision_shapes()
 	
-	# Simple collision check: test against nearby grid cells
-	var test_cells = _get_nearby_cells(pos)
-	for cell in test_cells:
-		if cell.type == "wall":
-			# Check AABB overlap
-			var cell_left = cell.x
-			var cell_right = cell.x + cell.w
-			var cell_top = cell.y
-			var cell_bottom = cell.y + cell.h
-			
-			if (right > cell_left and left < cell_right and
-				bottom > cell_top and top < cell_bottom):
-				return false
+	for shape_data in collision_shapes:
+		# Check AABB overlap
+		var sx: float = shape_data.x
+		var sy: float = shape_data.y
+		var sw: float = shape_data.w
+		var sh: float = shape_data.h
+		
+		if (right > sx and left < sx + sw and
+			bottom > sy and top < sy + sh):
+			return false
 	
 	return true
 
 
-func _get_nearby_cells(pos: Vector2) -> Array:
-	"""Get grid cells near the player's position for collision checking."""
-	var cells := []
+func get_collision_shapes() -> Array:
+	"""Get collision shape data from the current room."""
+	var shapes: Array = []
 	
-	# Look for room node
-	var room = get_parent()
-	for child in room.get_children():
-		if child.name == "Room":
-			# Get room data
-			if child.has_method("get_room_data"):
-				var rd = child.get_room_data()
-				cells = rd.get("cells", [])
-			break
+	# Look for Room node
+	var parent = get_parent()
+	for child in parent.get_children():
+		if child.name == "Room" and child.has_method("get_room_data"):
+			var rd = child.get_room_data()
+			if not rd.is_empty():
+				shapes = rd.get("cells", [])
+				return shapes
 	
-	# Also check parent RoomManager for room data
-	var rm = get_parent().get_node_or_null("RoomManager")
+	# Check parent RoomManager for room data
+	var rm = parent.get_node_or_null("RoomManager")
 	if rm:
 		var rd = rm.get_current_room_data()
 		if not rd.is_empty():
-			# Convert global positions to local
-			var local_cells = []
-			for cell in rd.get("cells", []):
-				var local_x = cell["x"]
-				var local_y = cell["y"]
-				if (local_x - pos.x < COLLISION_RADIUS and 
-					local_x + cell["w"] - pos.x > -COLLISION_RADIUS and
-					local_y - pos.y < COLLISION_RADIUS and
-					local_y + cell["h"] - pos.y > -COLLISION_RADIUS):
-					local_cells.append({
-						"type": cell["type"],
-						"x": cell["x"],
-						"y": cell["y"],
-						"w": cell["w"],
-						"h": cell["h"],
-					})
-			cells = local_cells
+			shapes = rd.get("cells", [])
+			# Only return cells near the player
+			var filtered: Array = []
+			for cell in shapes:
+				var cx = cell["x"]
+				var cy = cell["y"]
+				var cw = cell["w"]
+				var ch = cell["h"]
+				if (cx - pos.x < COLLISION_RADIUS and
+					cx + cw - pos.x > -COLLISION_RADIUS and
+					cy - pos.y < COLLISION_RADIUS and
+					cy + ch - pos.y > -COLLISION_RADIUS):
+					filtered.append(cell)
+			return filtered
 	
-	return cells
+	return shapes
 
 
 func _handle_room_transitions() -> void:
 	"""Check for room transitions and handle them."""
-	var rm = get_parent().get_node_or_null("RoomManager")
+	var parent = get_parent()
+	var rm = parent.get_node_or_null("RoomManager")
 	if not rm or not rm.has_method("check_room_transition"):
 		return
 	
@@ -177,14 +161,20 @@ func _handle_room_transitions() -> void:
 
 func _update_sprite() -> void:
 	"""Update player sprite animation."""
+	if not is_node_ready():
+		return
+	var sprite = $Sprite2D
+	if not sprite:
+		return
+	
 	if is_moving:
 		anim_timer += get_process_delta_time()
 		if anim_timer >= anim_speed:
 			anim_timer = 0.0
 			current_frame.x = (current_frame.x + 1) % 4
-		$Sprite2D.set("frame_offset", Vector2(current_frame.x * 32, 0))
+		sprite.set("frame_offset", Vector2(current_frame.x * 32, 0))
 	else:
-		$Sprite2D.set("frame_offset", Vector2(0, 0))
+		sprite.set("frame_offset", Vector2(0, 0))
 
 
 func _vector_to_dir(v: Vector2) -> Vector2i:

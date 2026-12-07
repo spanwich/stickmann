@@ -46,18 +46,18 @@ func _add_player() -> void:
 	var player := PLAYER_SCENE.instantiate()
 	player.name = "Player"
 	# Starts near the front entrance / central hallway.
-	player.position = Vector2(625, 1060)
+	player.position = Vector2(605, 980)
 	add_child(player)
 
 func _add_collision() -> void:
 	# Load room grid data and generate collision shapes from cell data
-	var rooms := {}
+	var rooms: Dictionary = {}
 	var json_file := FileAccess.open("res://assets/maps/rooms/rooms.json", FileAccess.READ)
 	if json_file:
 		var json_text := json_file.get_as_text()
-		var error := JSON.parse_string(json_text)
-		if error is Dictionary:
-			rooms = error
+		var parsed: Variant = JSON.parse_string(json_text)
+		if parsed is Dictionary:
+			rooms = parsed
 		json_file.close()
 
 	if rooms.is_empty():
@@ -70,21 +70,23 @@ func _add_collision() -> void:
 
 	var collision_count := 0
 	for room_name in rooms:
-		var room_data := rooms[room_name]
+		var room_data: Dictionary = rooms[room_name]
 		var global_x := float(room_data.get("global_x", 0))
 		var global_y := float(room_data.get("global_y", 0))
-		var cells := room_data.get("cells", [])
+		var cells: Array = room_data.get("cells", [])
 
-		for cell in cells:
+		for cell_variant in cells:
+			var cell: Dictionary = cell_variant
 			# Create collision for partial/wall cells (not floor cells)
-			var cell_type := cell.get("type", "floor")
+			var cell_type: String = str(cell.get("type", "floor"))
 			if cell_type != "floor":
 				var cell_x := global_x + float(cell.get("x", 0))
 				var cell_y := global_y + float(cell.get("y", 0))
 				var cell_w := float(cell.get("w", GRID_SIZE))
 				var cell_h := float(cell.get("h", GRID_SIZE))
-				var col_name := "%s_%d_%d" % [room_name, cell.get("col", 0), cell.get("row", 0)]
-				_wall(walls, col_name, Vector2(cell_x, cell_y), Vector2(cell_w, cell_h))
+				var col_name := "%s_%d_%d" % [room_name, int(cell.get("col", 0)), int(cell.get("row", 0))]
+				var center := Vector2(cell_x + cell_w / 2.0, cell_y + cell_h / 2.0)
+				_wall(walls, col_name, center, Vector2(cell_w, cell_h))
 				collision_count += 1
 
 	print("Loaded %d collision shapes from %d rooms" % [collision_count, rooms.size()])

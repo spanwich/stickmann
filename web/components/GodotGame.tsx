@@ -158,16 +158,6 @@ export default function GodotGame({ className }: { className?: string }) {
       // absolute — this component's page (/play) is not the export folder.
       parsed.config.mainPack = `${base}/index.pck`;
 
-      // Definitive feature check (same one Godot's own shell does).
-      const missing: string[] =
-        (await window.Engine?.getMissingFeatures?.({ threads })) ?? [];
-      if (missing.length !== 0) {
-        console.error("[GodotGame] missing features:", missing.join(", "));
-        setPhase("error");
-        return;
-      }
-      if (cancelled) return;
-
       // Load the engine glue (defines window.Engine for later reloads and the
       // class itself before this point via its own module scope).
       await new Promise<void>((resolve, reject) => {
@@ -179,6 +169,16 @@ export default function GodotGame({ className }: { className?: string }) {
         s.onerror = () => reject(new Error(`failed to load ${base}/index.js`));
         document.head.appendChild(s);
       });
+      if (cancelled) return;
+
+      // Definitive feature check (same one Godot's own shell does).
+      const missing: string[] =
+        (await window.Engine?.getMissingFeatures?.({ threads })) ?? [];
+      if (missing.length !== 0) {
+        console.error("[GodotGame] missing features:", missing.join(", "));
+        setPhase("error");
+        return;
+      }
       if (cancelled) return;
 
       const canvas = canvasRef.current;
